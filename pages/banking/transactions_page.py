@@ -1,9 +1,9 @@
 from selenium.webdriver.common.by import By
 
-from pages.base_page import BasePage
+from pages.banking.banking import Banking
 
 
-class TransactionsPage(BasePage):
+class TransactionsPage(Banking):
     """страница транзакций"""
     
     TABLE = (By.TAG_NAME, "table")
@@ -20,7 +20,7 @@ class TransactionsPage(BasePage):
         result = []
 
         for row in rows:
-            cells = row.find_elements(By.TAG_NAME, "td")
+            cells = self.table_cells(row)
 
             result.append(
                 (int(cells[1].text), cells[2].text)
@@ -57,5 +57,4 @@ class TransactionsPage(BasePage):
 
     def reset(self):
         """очищает историю"""
-        self.wait_visible(self.RESET)
         self.click(self.RESET)

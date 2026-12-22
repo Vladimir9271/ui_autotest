@@ -22,4 +22,7 @@ def test_sample_form(bank_home_page):
 
     page.register()
 
-    assert page.success_message() == "User registered successfully!"
+    message = page.success_message()
+    assert message == "User registered successfully!", (
+        f"не удалось зарегистрировать пользователя, сообщение: {message}"
+    )

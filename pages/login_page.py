@@ -30,7 +30,7 @@ class LoginPage(BasePage):
 
     def is_password_displayed(self):
         """проверяет поля пароля"""
-        return self.wait_visible(self.USERNAME).is_displayed()
+        return self.wait_visible(self.PASSWORD).is_displayed()
 
     def is_login_enabled(self):
         """проверяет доступность кнопки"""
@@ -39,7 +39,6 @@ class LoginPage(BasePage):
     #4.2
     def login(self, username, password, description):
         """авторизация пользователя"""
-        self.wait_visible(self.USERNAME)
 
         self.fill(self.USERNAME, username)
         self.fill(self.PASSWORD, password)
@@ -49,15 +48,15 @@ class LoginPage(BasePage):
         
     def success_message(self):
         """возвращает сообщение об успешной авторизации"""
-        return self.wait_visible(self.SUCCESS_MESSAGE).text.strip()
+        return self.text(self.SUCCESS_MESSAGE).strip()
     
     #4.3
     def error_message(self):
         """возвращает ошибку авторизации"""
-        return self.wait_visible(self.ERROR_MESSAGE).text.strip()
+        return self.text(self.ERROR_MESSAGE).strip()
     
     #4.4
     def logout(self):
         """выход из аккаунта"""
-        self.wait_visible(self.LOGOUT).click()
+        self.click(self.LOGOUT)
         

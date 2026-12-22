@@ -14,7 +14,9 @@ def test_add_customer(manager_page):
         user.POST_CODE,
     )
 
-    assert "Customer added successfully" in message
+    assert "Customer added successfully" in message, (
+        f"не удалось создать клиента, сообщение: {message}"
+    )
 
 
 @pytest.mark.order(2)
@@ -28,8 +30,10 @@ def test_open_account(manager_page):
         user.CURRENCY,
     )
 
-    assert "Account created successfully" in message
-    
+    assert "Account created successfully" in message, (
+        f"не удалось создать счёт, сообщение: {message}"
+    )
+
 @pytest.mark.order(3)
 def test_customer_login(customer_page):
     """5.3 проверяет вход в аккаунт клиента"""
@@ -37,40 +41,58 @@ def test_customer_login(customer_page):
         user.FIRST_NAME,
         user.LAST_NAME,
     )
-
-    assert customer_page.welcome_message() == (
-        f"Welcome {user.FIRST_NAME} {user.LAST_NAME} !!"
+    welcome_message = f"Welcome {user.FIRST_NAME} {user.LAST_NAME} !!"
+    actual = customer_page.welcome_message()
+    assert actual == welcome_message, (
+        f"не удалось войти в аккаунт, "
+        f"ожидалось: {welcome_message}, получено: {actual}"
     )
-    
+
 @pytest.mark.order(4)
-def test_successful_deposit(customer_page):
+def test_successful_deposit(customer_page, open_transactions):
     """5.3.1 проверяет успешное пополнение счёта"""
     customer_page.open_deposit()
     customer_page.deposit(100321)
 
-    assert customer_page.transaction_message() == "Deposit Successful"
-    assert customer_page.balance() == 100321
+    message = customer_page.transaction_message()
+    assert message == "Deposit Successful", (
+        f"не удалось пополнить счёт, сообщение: {message}"
+    )
+    balance = customer_page.balance()
+    assert balance == 100321, (
+        f"неверный баланс, ожидалось: 100321, получено: {balance}"
+    )
 
-    transactions_page = customer_page.open_transactions()
-    assert transactions_page.wait_transaction(100321, "Credit")
-    transactions_page.back()
-    
+    with open_transactions() as transactions_page:
+        assert transactions_page.wait_transaction(100321, "Credit"), (
+            "не найдена транзакция пополнения на сумму 100321"
+        )
+
 @pytest.mark.order(5)
-def test_zero_deposit(customer_page):
+def test_zero_deposit(customer_page, open_transactions):
     """5.3.2 проверяет пополнение нулевой суммой"""
     customer_page.open_deposit()
     customer_page.deposit(0)
 
-    assert customer_page.transaction_message() != "Deposit Successful"
-    assert customer_page.balance() == 100321
+    message = customer_page.transaction_message()
+    assert message != "Deposit Successful", (
+        f"пополнение нулевой суммой прошло успешно, сообщение: {message}"
+    )
+    balance = customer_page.balance()
+    assert balance == 100321, (
+        f"неверный баланс, ожидалось: 100321, получено: {balance}"
+    )
 
-    transactions_page = customer_page.open_transactions()
-    assert transactions_page.wait_transaction(100321, "Credit")
-    assert (0, "Credit") not in transactions_page.transactions()
-    transactions_page.back()
-    
+    with open_transactions() as transactions_page:
+        assert transactions_page.wait_transaction(100321, "Credit"), (
+            "не найдена транзакция пополнения на сумму 100321"
+        )
+        assert (0, "Credit") not in transactions_page.transactions(), (
+            "найдена транзакция пополнения нулевой суммой"
+        )
+
 @pytest.mark.order(6)
-def test_successful_withdrawal(customer_page):
+def test_successful_withdrawal(customer_page, open_transactions):
     """5.3.3 проверяет успешное снятие средств"""
     balance = customer_page.balance()
     amount = randint(1, balance - 1)
@@ -78,17 +100,22 @@ def test_successful_withdrawal(customer_page):
     customer_page.open_withdraw()
     customer_page.withdraw(amount)
 
-    assert customer_page.transaction_message() == "Transaction successful"
-    assert customer_page.balance() == balance - amount
+    message = customer_page.transaction_message()
+    assert message == "Transaction successful", (
+        f"не удалось снять средства, сообщение: {message}"
+    )
+    actual = customer_page.balance()
+    assert actual == balance - amount, (
+        f"неверный баланс, ожидалось: {balance - amount}, получено: {actual}"
+    )
 
-    transactions_page = customer_page.open_transactions()
+    with open_transactions() as transactions_page:
+        assert transactions_page.wait_transaction(amount, "Debit"), (
+            f"не найдена транзакция снятия на сумму {amount}"
+        )
 
-    assert transactions_page.wait_transaction(amount, "Debit")
-
-    transactions_page.back()
-    
 @pytest.mark.order(7)
-def test_excessive_withdrawal(customer_page):
+def test_excessive_withdrawal(customer_page, open_transactions):
     """5.3.4 проверяет снятие средств сверх баланса"""
     balance = customer_page.balance()
     amount = 1000000
@@ -96,31 +123,40 @@ def test_excessive_withdrawal(customer_page):
     customer_page.open_withdraw()
     customer_page.withdraw(amount)
 
-    assert customer_page.transaction_message() == (
+    message = customer_page.transaction_message()
+    expected = (
         "Transaction Failed. You can not withdraw "
         "amount more than the balance."
     )
+    assert message == expected, (
+        f"неверное сообщение, ожидалось: {expected}, получено: {message}"
+    )
 
-    assert customer_page.balance() == balance
+    actual = customer_page.balance()
+    assert actual == balance, (
+        f"неверный баланс, ожидалось: {balance}, получено: {actual}"
+    )
 
-    transactions_page = customer_page.open_transactions()
+    with open_transactions() as transactions_page:
+        assert transactions_page.wait_transaction(100321, "Credit"), (
+            "не найдена транзакция пополнения на сумму 100321"
+        )
+        assert (amount, "Debit") not in transactions_page.transactions(), (
+            f"найдена транзакция снятия сверх баланса на сумму {amount}"
+        )
 
-    assert transactions_page.wait_transaction(100321, "Credit")
-    assert (amount, "Debit") not in transactions_page.transactions()
-
-    transactions_page.back()
-    
 @pytest.mark.order(8)
-def test_balance_matches_transactions(customer_page):
+def test_balance_matches_transactions(customer_page, open_transactions):
     """5.3.5 проверяет баланс по истории транзакций"""
     balance = customer_page.balance()
 
-    transactions_page = customer_page.open_transactions()
+    with open_transactions() as transactions_page:
+        calculated_balance = transactions_page.calculate_balance()
+        assert calculated_balance == balance, (
+            f"баланс не соответствует истории транзакций, "
+            f"ожидалось: {balance}, получено: {calculated_balance}"
+        )
 
-    assert transactions_page.calculate_balance() == balance
-
-    transactions_page.back()
-    
 @pytest.mark.order(9)
 def test_withdraw_remaining_balance(customer_page):
     """5.3.6 проверяет снятие оставшихся средств"""
@@ -129,24 +165,36 @@ def test_withdraw_remaining_balance(customer_page):
     customer_page.open_withdraw()
     customer_page.withdraw(balance)
 
-    assert customer_page.transaction_message() == "Transaction successful"
-    assert customer_page.balance() == 0
-    
+    message = customer_page.transaction_message()
+    assert message == "Transaction successful", (
+        f"не удалось снять оставшиеся средства, сообщение: {message}"
+    )
+    actual = customer_page.balance()
+    assert actual == 0, (
+        f"неверный баланс, ожидалось: 0, получено: {actual}"
+    )
+
 @pytest.mark.order(10)
-def test_reset_transactions(customer_page):
+def test_reset_transactions(customer_page, open_transactions):
     """5.3.7 проверяет очистку истории транзакций"""
-    transactions_page = customer_page.open_transactions()
+    with open_transactions() as transactions_page:
+        count = transactions_page.transactions_count()
+        assert count > 0, (
+            f"история транзакций пуста, количество транзакций: {count}"
+        )
 
-    assert transactions_page.transactions_count() > 0
+        transactions_page.reset()
 
-    transactions_page.reset()
+        count = transactions_page.transactions_count()
+        assert count == 0, (
+            f"история транзакций не очищена, ожидалось: 0, получено: {count}"
+        )
 
-    assert transactions_page.transactions_count() == 0
+    balance = customer_page.balance()
+    assert balance == 0, (
+        f"неверный баланс, ожидалось: 0, получено: {balance}"
+    )
 
-    transactions_page.back()
-
-    assert customer_page.balance() == 0
-    
 @pytest.mark.order(11)
 def test_delete_customer(bank_home_page):
     """5.4 проверяет удаление клиента"""
@@ -158,9 +206,13 @@ def test_delete_customer(bank_home_page):
 
     customer = (user.FIRST_NAME, user.LAST_NAME)
 
-    assert customer in manager_page.customers()
+    assert customer in manager_page.customers(), (
+        f"клиент {customer} не найден в списке клиентов"
+    )
 
     manager_page.delete_customer(user.FIRST_NAME, user.LAST_NAME)
     manager_page.clear_search()
 
-    assert customer not in manager_page.customers()
+    assert customer not in manager_page.customers(), (
+        f"не удалось удалить клиента {customer}"
+    )

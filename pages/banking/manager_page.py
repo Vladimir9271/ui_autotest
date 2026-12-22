@@ -1,10 +1,9 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
 
-from pages.base_page import BasePage
+from pages.banking.banking import Banking
 
 
-class ManagerPage(BasePage):
+class ManagerPage(Banking):
     """cтраница менеджера"""
     
     #5.2
@@ -12,9 +11,7 @@ class ManagerPage(BasePage):
     FIRSTNAME = (By.CSS_SELECTOR, "input[ng-model='fName']")
     LASTNAME = (By.CSS_SELECTOR, "input[ng-model='lName']")
     POSTCODE = (By.CSS_SELECTOR, "input[ng-model='postCd']")
-    ADD_CUSTOMER = (By.CSS_SELECTOR, "button[type='submit']")
     OPEN_ACCOUNT_TAB = (By.CSS_SELECTOR, "button[ng-click='openAccount()']")
-    CUSTOMER = (By.ID, "userSelect")
     CURRENCY = (By.ID, "currency")
     PROCESS = (By.XPATH, "//button[normalize-space()='Process']")
     # 5.3
@@ -27,38 +24,27 @@ class ManagerPage(BasePage):
     #5.2.1
     def open_add_customer(self):
         """открывает форму нового клиента"""
-        self.wait_visible(self.ADD_CUSTOMER_TAB)
         self.click(self.ADD_CUSTOMER_TAB)
 
     def add_customer(self, firstname, lastname, postcode):
         """добавляет нового клиента"""
-        self.wait_visible(self.FIRSTNAME)
 
         self.fill(self.FIRSTNAME, firstname)
         self.fill(self.LASTNAME, lastname)
         self.fill(self.POSTCODE, postcode)
 
-        self.click(self.ADD_CUSTOMER)
+        self.click(self.SUBMIT)
 
         return self.accept_alert()
     
     #5.2.2
     def open_add_account(self):
         """открывает форму создание счёта"""
-        self.wait_visible(self.OPEN_ACCOUNT_TAB)
         self.click(self.OPEN_ACCOUNT_TAB)
-
-    def select_customer(self, firstname, lastname):
-        """выбирает клиента"""
-        element = self.wait_visible(self.CUSTOMER)
-        Select(element).select_by_visible_text(
-            f"{firstname} {lastname}"
-        )
     
     def select_currency(self, currency):
         """выбирает валюту"""
-        element = self.find(self.CURRENCY)
-        Select(element).select_by_value(currency)
+        self.select_by_value(self.CURRENCY, currency)
     
     def add_account(self, firstname, lastname, currency):
         """открывает банковский счёт"""
@@ -71,18 +57,15 @@ class ManagerPage(BasePage):
     #5.3
     def open_bank_home(self):
         """возвращает в главное меню банка"""
-        self.wait_visible(self.HOME)
         self.click(self.HOME)
         
     #5.4
     def open_customers(self):
         """открывает список клиентов"""
-        self.wait_visible(self.CUSTOMERS_TAB)
         self.click(self.CUSTOMERS_TAB)
 
     def search_customer(self, firstname):
         """поиск клиента"""
-        self.wait_visible(self.SEARCH)
         self.fill(self.SEARCH, firstname)
 
     def customers(self):
@@ -91,7 +74,7 @@ class ManagerPage(BasePage):
         result = []
 
         for row in rows:
-            cells = row.find_elements(By.TAG_NAME, "td")
+            cells = self.table_cells(row)
             result.append((cells[0].text, cells[1].text))
 
         return result
@@ -104,9 +87,8 @@ class ManagerPage(BasePage):
             "//button[normalize-space()='Delete']"
         )
 
-        self.wait_visible(locator)
         self.click(locator)
 
     def clear_search(self):
         """очищает поле поиска"""
-        self.find(self.SEARCH).clear()
+        self.wait_visible(self.SEARCH).clear()

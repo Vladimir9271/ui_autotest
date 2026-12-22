@@ -1,11 +1,9 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select
-from selenium.webdriver.support import expected_conditions as EC
 
-from pages.base_page import BasePage
+from pages.banking.banking import Banking
 
 
-class SampleFormPage(BasePage):
+class SampleFormPage(Banking):
     """страница регистрации"""
     
     #5.1
@@ -21,7 +19,6 @@ class SampleFormPage(BasePage):
 
     def fill_valid_data(self, first_name, last_name, email, password):
         """заполняет форму"""
-        self.wait_visible(self.FIRSTNAME)
         
         self.fill(self.FIRSTNAME, first_name)
         self.fill(self.LASTNAME, last_name)
@@ -47,8 +44,7 @@ class SampleFormPage(BasePage):
     
     def select_gender(self, gender):
         """выбирает пол"""
-        element = self.wait_visible(self.GENDER)
-        Select(element).select_by_value(gender)
+        self.select_by_value(self.GENDER, gender)
         
     def enter_about(self, value):
         """заполняет о себе"""
@@ -60,4 +56,4 @@ class SampleFormPage(BasePage):
     
     def success_message(self):
         """возвращает сообщение о регистрации"""
-        return self.wait_visible(self.SUCCESSMESSAGE).text.strip()
+        return self.text(self.SUCCESSMESSAGE).strip()

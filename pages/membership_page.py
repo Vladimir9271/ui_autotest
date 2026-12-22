@@ -11,4 +11,4 @@ class MembershipPage(BasePage):
 
     def heading(self):
         """возвращает заголовок"""
-        return self.wait_visible(self.HEADING).text.strip()
+        return self.text(self.HEADING).strip()

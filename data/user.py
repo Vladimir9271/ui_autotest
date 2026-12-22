@@ -1,10 +1,7 @@
 from faker import Faker
+from config import VALID_PASSWORD, VALID_USERNAME, USERNAME_DESCRIPTION
 
 fake = Faker()
-
-VALID_USERNAME = "angular"
-VALID_PASSWORD = "password"
-USERNAME_DESCRIPTION = "angular"
 
 INVALID_USERNAME = fake.user_name()
 INVALID_PASSWORD = fake.password()
@@ -14,7 +11,7 @@ LAST_NAME = fake.last_name()
 EMAIL = fake.email()
 PASSWORD = fake.password()
 
-POST_CODE = fake.postcode
+POST_CODE = fake.postcode()
 CURRENCY = "Dollar"
 
 FOOTER_TITLES = {

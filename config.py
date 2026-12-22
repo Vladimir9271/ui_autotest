@@ -4,3 +4,7 @@ LOGIN_URL = BASE_URL + "angularjs-protractor/registeration/#/login"
 BANKING_URL = BASE_URL + "angularjs-protractor/banking/#/login"
 
 TIMEOUT = 10
+
+VALID_USERNAME = "angular"
+VALID_PASSWORD = "password"
+USERNAME_DESCRIPTION = "angular"

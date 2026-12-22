@@ -5,6 +5,8 @@ from pages.home_page import HomePage
 from pages.banking.bank_home_page import BankHomePage
 from pages.banking.manager_page import ManagerPage
 
+from contextlib import contextmanager
+
 from pages.login_page import LoginPage
 
 
@@ -53,3 +55,18 @@ def customer_page(manager_page: ManagerPage, bank_home_page: BankHomePage):
     """открывает страницу клиента"""
     manager_page.open_bank_home()
     return bank_home_page.open_customer()
+
+@pytest.fixture
+def open_transactions(customer_page):
+    """управляет открытием и закрытием истории транзакций"""
+
+    @contextmanager
+    def open_page():
+        page = customer_page.open_transactions()
+
+        try:
+            yield page
+        finally:
+            page.back()
+
+    return open_page

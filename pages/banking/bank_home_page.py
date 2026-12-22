@@ -1,13 +1,13 @@
 from selenium.webdriver.common.by import By
 
 from config import BANKING_URL
-from pages.base_page import BasePage
+from pages.banking.banking import Banking
 from pages.banking.sample_form_page import SampleFormPage
 from pages.banking.manager_page import ManagerPage
 from pages.banking.customer_page import CustomerPage
 
 
-class BankHomePage(BasePage):
+class BankHomePage(Banking):
     """главная страница банка"""
     
     #5.1
@@ -25,7 +25,6 @@ class BankHomePage(BasePage):
     #5.1
     def open_sample_form(self) -> SampleFormPage:
         """переходит к форме регистрации sample"""
-        self.wait_visible(self.SAMPLE_FORM)
         self.click(self.SAMPLE_FORM)
 
         return SampleFormPage(self.driver)
@@ -33,7 +32,6 @@ class BankHomePage(BasePage):
     #5.2
     def open_manager(self) -> ManagerPage:
         """переходит на страницу менеджера"""
-        self.wait_visible(self.MANAGER_LOGIN)
         self.click(self.MANAGER_LOGIN)
 
         return ManagerPage(self.driver)
@@ -41,7 +39,6 @@ class BankHomePage(BasePage):
     #5.3
     def open_customer(self):
         """открывает лк клиента"""
-        self.wait_visible(self.CUSTOMER_LOGIN)
         self.click(self.CUSTOMER_LOGIN)
 
         return CustomerPage(self.driver)

@@ -30,23 +30,24 @@ class BasePage:
 
     def click(self, locator):
         """нажимает на элемент"""
-        self.find(locator).click()
+        self.wait_visible(locator).click()
 
     def fill(self, locator, value):
         """заполняет поле ввода"""
-        element = self.find(locator)
+        element = self.wait_visible(locator)
         element.clear()
         element.send_keys(str(value))
 
     def text(self, locator):
         """возвращает текст элемента"""
-        return self.find(locator).text
+        return self.wait_visible(locator).text
 
     def displayed(self, locator):
         """проверяет отображение элемента"""
         return self.find(locator).is_displayed()
-    
-    def wait_visible(self, locator) -> WebElement:# на основе паттерна Loadable Component
+
+    # на основе паттерна Loadable Component
+    def wait_visible(self, locator) -> WebElement:
         """ожидает отображения"""
         return self.wait.until(
             EC.visibility_of_element_located(locator)
@@ -69,7 +70,9 @@ class BasePage:
     #2
     def is_in_viewport(self, locator):
         """проверяет нахождение элемента в видимой области"""
-        element = self.find(locator)
+        element = self.wait.until(
+            EC.presence_of_element_located(locator)
+        )
 
         return element.is_displayed() and self.driver.execute_script(
             """
@@ -87,8 +90,9 @@ class BasePage:
         
     def scroll_position(self):
         """возвращает где сейчас тест"""
-        return self.driver.execute_script("return window.scrollY;")#количесто пикселей по вертикали
-    
+        #количесто пикселей по вертикали
+        return self.driver.execute_script("return window.scrollY;")
+
     def scroll_to_top(self):
         """прокручивает страницу до top 0"""
         self.driver.execute_script(
